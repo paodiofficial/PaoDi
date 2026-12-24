@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ประกอบดองเกิล PaoDi</title>
+<meta name="claude:search" content="Thai step-by-step lesson site for building a USB-C breath alcohol sensor dongle on a breadboard with an ESP32-C3 SuperMini and an MQ-3 module. A 3D breadboard on a blue cutting mat adds each part and wire as the reader presses next, beside instructions, a schematic and a wiring table. Interactive electronics tutorial, assembly and wiring guide.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Kanit:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#101a29);--ink:light-dark(#10243e,#eaf1fb);--soft:light-dark(#50627a,#a9b8cc);
+--line:light-dark(#d5dde8,#2c3b52);--fill:light-dark(#f1f5fa,#1a2739);
+--mat:light-dark(#1763b6,#123f73);--mat2:light-dark(#0f4f97,#0d2f58);
+--blue:light-dark(#0f56a5,#7db8ff);--onblue:light-dark(#ffffff,#0b1a2e);
+--hot:light-dark(#d4430f,#ff8a57);--hotbg:light-dark(#fff0e9,#3a2119)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.lesson b{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600;line-height:1.25;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 16px}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+a{color:var(--blue)}
+.app{display:grid;height:100%;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(380px,34%);grid-template-areas:"head head" "stage panel" "less less"}
+header{grid-area:head;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:10px 20px}
+header h1{font-size:24px}
+.prog{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft);white-space:nowrap}
+.bar{width:150px;height:8px;border-radius:9px;background:var(--fill);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--hot)}
+.stage{grid-area:stage;position:relative;background:var(--mat);overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;padding:24px}
+.tag{position:absolute;left:0;top:0;background:#fff;color:#10243e;border:0;border-radius:8px;padding:3px 9px;font-size:14px;font-weight:600;min-height:0;line-height:1.45;white-space:nowrap;box-shadow:0 2px 0 #0003;pointer-events:none;will-change:transform}
+button.tag{pointer-events:auto;min-height:32px}
+.tag.a{background:#ffd23f}.tag.b{background:#d4430f;color:#fff}
+.tools{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.tools button{width:44px;padding:0;display:grid;place-items:center;border:1px solid #10243e40;background:#fff;color:#10243e}
+.tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.panel{grid-area:panel;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 12px}
+.tabs button{border:0;border-radius:0;background:none;padding:8px 10px;color:var(--soft);font-weight:500;border-bottom:3px solid transparent}
+.tabs [aria-selected=true]{color:var(--ink);border-color:var(--hot)}
+.body{overflow-y:auto;padding:18px 22px 24px}
+.body h2{font-size:26px;margin:2px 0 10px}.body h3{font-size:18px;margin:22px 0 6px}
+.body p{margin:0 0 12px}.body ul,.body ol{margin:0 0 12px;padding-left:22px}.body li{margin:5px 0}
+.where{color:var(--soft);font-size:14px}
+.conn{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);align-items:center;background:var(--fill);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.conn small{display:block;color:var(--soft);font-size:14px}.conn b{font-size:19px;font-family:Kanit,sans-serif;font-weight:600}
+.conn .w{grid-column:1/-1;font-size:14px;display:flex;align-items:center;gap:8px;margin-top:6px}
+.conn .w i{flex:none;width:34px;height:8px;border-radius:9px;border:1px solid #0005}
+.conn svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.warn{background:var(--hotbg);border-radius:12px;padding:12px 14px;margin:0 0 12px}.warn b:first-child{color:var(--hot)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--fill);padding:4px;border-radius:12px;margin:6px 0 14px}
+.seg button{border:0;background:none;padding:6px;font-size:15px;line-height:1.35}
+.seg [aria-pressed=true]{background:var(--blue);color:var(--onblue);font-weight:600}
+.chk{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--hot)}.chk small{display:block;color:var(--soft);font-size:14px}
+.res{display:grid;grid-template-columns:120px 1fr;gap:4px 14px;align-items:center;margin:0 0 14px}.res svg{width:120px;display:block}.res small{color:var(--soft);display:block;font-size:14px}
+.volt{background:var(--fill);border-radius:12px;padding:14px;margin-bottom:12px}
+.volt input{width:100%;height:32px;accent-color:var(--hot)}
+.v{display:grid;grid-template-columns:112px 1fr 62px;gap:10px;align-items:center;font-size:15px;margin:6px 0}.v u{display:block;height:16px;border-radius:5px;background:var(--line);position:relative;text-decoration:none}.v u i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--blue)}.v.bad u i{background:var(--hot)}.v b{text-align:right;font-variant-numeric:tabular-nums}
+.v u s{position:absolute;left:66%;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+pre{background:#10243e;color:#eaf1fb;border-radius:12px;padding:14px;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow:auto;margin:0 0 12px;max-height:320px}
+code{font:.92em ui-monospace,Menlo,Consolas,monospace;background:var(--fill);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.led{display:grid;grid-template-columns:20px 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.led i{width:16px;height:16px;border-radius:50%;background:#2f8bff;box-shadow:0 0 0 4px #2f8bff44}
+@keyframes bl{50%{opacity:.12}}.slow i{animation:bl 1s steps(1) infinite}.fast i{animation:bl .2s steps(1) infinite}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:12px 0;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;color:var(--soft);font-weight:500}td,th{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td button{min-height:36px;padding:3px 10px}
+.sch{width:100%;height:auto;display:block}
+.pins{display:grid;grid-template-columns:1fr 70px 1fr;font-size:15px;text-align:center}.pins span{padding:4px;border-bottom:1px solid var(--line)}.pins .m{background:#17202c;color:#fff;border:0}.pins .on{background:var(--hot);color:light-dark(#fff,#2a0f04);font-weight:600}
+.nav{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:12px 22px;border-top:1px solid var(--line)}
+.nav #next{background:var(--hot);border-color:var(--hot);color:light-dark(#fff,#2a0f04);font-weight:600}
+.lessons{grid-area:less;display:flex;gap:10px;overflow-x:auto;padding:12px 20px;background:var(--mat2)}
+.lesson{flex:1 0 178px;text-align:left;border:0;background:#ffffff1f;color:#fff;border-radius:12px;padding:9px 14px;font-size:14px;line-height:1.35}
+.lesson b{display:block;font-size:16px}.lesson[aria-current=true]{background:#fff;color:#10243e}
+@media(max-width:899px){
+html,body,.app{height:auto}
+.app{grid-template:auto auto auto auto/minmax(0,1fr);grid-template-areas:"head" "less" "stage" "panel"}
+header{padding:10px 16px}header h1{font-size:19px;white-space:nowrap}.bar{width:64px}
+.lessons{padding:10px 16px}.lesson{flex:0 0 auto;padding:6px 14px}.lesson span{display:none}
+.stage{height:44vh;height:44svh;min-height:270px;position:sticky;top:0;z-index:2}
+.panel{display:block}.body{overflow:visible;padding:16px 16px 24px}.tabs{padding:0 6px}
+.nav{position:sticky;bottom:0;background:var(--bg);padding:10px 16px;z-index:2}
+.tag{font-size:13px;padding:2px 7px}
+.stage canvas{touch-action:pan-y}}
+@media(max-width:480px){.bar{display:none}.conn b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.led i{animation:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","orbit":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js"}}</script>
+</head>
+<body>
+<div class="app">
+<header><h1>ประกอบดองเกิล PaoDi</h1><div class="prog"><span id="ptxt"></span><div class="bar"><i id="pbar"></i></div></div></header>
+<nav class="lessons" id="lessons" aria-label="บทเรียน"></nav>
+<main class="stage" id="stage"><div id="load">กำลังโหลดโมเดล 3D<br>อ่านขั้นตอนได้เลยระหว่างรอ</div><div id="tags"></div>
+<div class="tools">
+<button id="zin" aria-label="ซูมเข้า"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<button id="zout" aria-label="ซูมออก"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button id="top" aria-label="มองจากด้านบน"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button>
+<button id="reset" aria-label="กลับมุมมองเดิม"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button></div></main>
+<section class="panel" aria-label="คำแนะนำ">
+<div class="tabs" role="tablist"><button role="tab" data-tab="step">ขั้นตอน</button><button role="tab" data-tab="sch">ผังวงจร</button><button role="tab" data-tab="tbl">จุดต่อทั้งหมด</button></div>
+<div class="body" id="body"></div>
+<div class="nav"><button id="prev">ย้อนกลับ</button><button id="next">ถัดไป</button></div>
+</section>
+</div>
+<script type="text/plain" id="ino">/*
+ * ============================================================================
+ *  PaoDi Dongle - เฟิร์มแวร์สำหรับ ESP32-C3 SuperMini + โมดูล MQ-3
+ *  เวอร์ชัน 1.0.0   (ใช้คู่กับแอป PaoDi บน Android)
+ * ============================================================================
+ *
+ *  ตั้งค่าใน Arduino IDE (เมนู Tools)
+ *    Board            : "Nologo ESP32C3 Super Mini"  หรือ  "ESP32C3 Dev Module"
+ *    USB CDC On Boot  : Enabled      <-- สำคัญมาก
+ *    Port             : พอร์ตที่โผล่ขึ้นมาตอนเสียบบอร์ด
+ *
+ *  การต่อสาย
+ *    MQ-3 VCC  -> ขา 5V ของบอร์ด
+ *    MQ-3 GND  -> ขา G (GND)
+ *    MQ-3 AO   -> [R 15k] -> จุดร่วม -> ขา 3 (GPIO3)
+ *                            จุดร่วม -> [R 10k]  -> GND
+ *                            จุดร่วม -> [C 100nF] -> GND   (ลดสัญญาณรบกวน)
+ *    MQ-3 DO   -> ไม่ต้องต่อ
+ *
+ *    ห้ามต่อ AO เข้า GPIO3 ตรงๆ เพราะ AO ออกได้ถึง 5V แต่ขาบอร์ดรับได้แค่ 3.3V
+ *
+ *  ข้อมูลที่ส่งออกทาง USB
+ *    ADC:<0-4095>   ประมาณ 10 บรรทัดต่อวินาที  (แอปอ่านบรรทัดนี้)
+ *    # ...          ข้อความสำหรับคนอ่าน         (แอปข้ามบรรทัดนี้)
+ *
+ *  พิมพ์คำสั่งใน Serial Monitor ได้
+ *    i = ดูสถานะ     v = เปิด/ปิด การแสดงแรงดันทุก 1 วินาที
+ *
+ *  ไฟ LED บนบอร์ด
+ *    กะพริบช้า = กำลังอุ่นเซนเซอร์ | ติดค้าง = พร้อมใช้ | กะพริบเร็ว = ต่อสายผิดปกติ
+ *
+ *  อุปกรณ์นี้ใช้คัดกรองเบื้องต้นเท่านั้น ห้ามใช้ตัดสินว่าขับรถได้
+ *  การแปลงค่าเป็น mg% อยู่ในแอป (lib/config/calibration_config.dart)
+ * ============================================================================
+ */
+
+#include <Arduino.h>
+#include "driver/gpio.h"
+
+#if !CONFIG_IDF_TARGET_ESP32C3
+#error "เลือกบอร์ดผิด: ไปที่ Tools > Board แล้วเลือก Nologo ESP32C3 Super Mini หรือ ESP32C3 Dev Module"
+#endif
+#if !ARDUINO_USB_CDC_ON_BOOT
+#error "ไปที่ Tools > USB CDC On Boot แล้วเลือก Enabled ไม่อย่างนั้นจะไม่มีข้อมูลออกทาง USB-C"
+#endif
+
+// ---------------------------------------------------------------------------
+// ค่าที่ปรับได้
+// ---------------------------------------------------------------------------
+const char FW_VERSION[] = "1.0.0";
+
+const int SENSOR_PIN = 3;   // GPIO3 = ADC1  (ใช้ได้เฉพาะ GPIO0, 1, 3, 4)
+const int LED_PIN    = 8;   // LED บนบอร์ด SuperMini ติดเมื่อเป็น LOW
+
+// ต้องตรงกับ calibration_config.dart ในแอป
+const float APP_REFERENCE_MV = 2500.0f;                    // ADC 4095 = 2.5V
+const float DIVIDER_RATIO    = 10.0f / (15.0f + 10.0f);    // 0.4
+
+const uint32_t REPORT_MS  = 100;     // ส่งค่าทุก 100 ms
+const uint32_t SAMPLE_MS  = 2;       // อ่านเซนเซอร์ทุก 2 ms แล้วเฉลี่ย
+const uint32_t WARM_UP_MS = 60000;   // เวลาอุ่น (มีผลกับไฟ LED เท่านั้น แอปจับเวลาเอง)
+
+// ช่วงแรงดันที่ GPIO3 ที่ถือว่าปกติ
+// ถ้าเซนเซอร์ของคุณให้ค่าในอากาศสะอาดต่ำกว่านี้จริงๆ ให้ลด PIN_MIN_MV ลง
+const int PIN_MIN_MV = 15;     // ต่ำกว่านี้ = ไม่มีสัญญาณ (สายหลุด/ไม่มีไฟ 5V)
+const int PIN_MAX_MV = 2350;   // สูงกว่านี้ = วงจรแบ่งแรงดันผิด (ปกติไม่เกิน 2000)
+
+const uint32_t PROBE_MS     = 2000;  // ตรวจสายที่ GPIO3 ทุก 2 วินาที
+const int      FLOATING_MV  = 2500;  // เปิด pull-up แล้วแรงดันสูงกว่านี้ = ไม่มีสายต่อ
+const int      BAD_TO_FAULT = 10;    // ผิดปกติติดกัน 1 วินาที จึงแจ้งเตือน
+const int      GOOD_TO_OK   = 5;     // ปกติติดกัน 0.5 วินาที จึงเริ่มส่งค่าใหม่
+
+// ---------------------------------------------------------------------------
+// ตัวแปรภายใน
+// ---------------------------------------------------------------------------
+enum Fault { FAULT_NONE, FAULT_NO_SIGNAL, FAULT_TOO_HIGH, FAULT_FLOATING };
+
+const int MAX_SAMPLES = 64;
+int samples[MAX_SAMPLES];
+int sampleCount = 0;
+
+Fault activeFault = FAULT_NONE;
+bool  pinFloating = false;
+int   badCount    = 0;
+int   goodCount   = 0;
+
+int  lastPinMv = 0;
+int  lastAdc   = 0;
+bool verbose   = false;
+
+uint32_t lastSampleMs = 0, lastReportMs = 0, lastProbeMs = 0;
+uint32_t lastVerboseMs = 0, lastFaultMsgMs = 0;
+
+// ---------------------------------------------------------------------------
+// อ่านเซนเซอร์
+// ---------------------------------------------------------------------------
+
+// เรียงค่าแล้วตัดค่าต่ำสุดและสูงสุดอย่างละ 1/4 ก่อนเฉลี่ย
+// แอปใช้ "ค่าสูงสุด" ระหว่างเป่า จึงต้องกันไม่ให้สัญญาณกระชากหลุดไปเป็นผลวัด
+int trimmedMean(int *v, int n) {
+  if (n <= 0) return 0;
+  for (int i = 1; i < n; i++) {
+    int x = v[i], j = i - 1;
+    while (j >= 0 && v[j] > x) { v[j + 1] = v[j]; j--; }
+    v[j + 1] = x;
+  }
+  int cut = n / 4;
+  long sum = 0;
+  for (int i = cut; i < n - cut; i++) sum += v[i];
+  return (int)(sum / (n - 2 * cut));
+}
+
+// แปลง mV ที่ผ่านการคาลิเบรตจากโรงงานของชิป เป็นสเกล 0-4095 ที่แอปใช้
+int pinMvToAdc(int mv) {
+  long adc = lroundf(mv * 4095.0f / APP_REFERENCE_MV);
+  return (int)constrain(adc, 0L, 4095L);
+}
+
+// เปิด pull-up ในชิปชั่วครู่: ถ้ามี R 10k ลง GND แรงดันจะขยับเล็กน้อย
+// ถ้าไม่มีอะไรต่ออยู่ แรงดันจะพุ่งขึ้นใกล้ 3.3V
+bool probeFloating() {
+  gpio_pullup_en((gpio_num_t)SENSOR_PIN);
+  delay(15);
+  int mv = analogReadMilliVolts(SENSOR_PIN);
+  gpio_pullup_dis((gpio_num_t)SENSOR_PIN);
+  delay(10);                       // รอให้แรงดันกลับมาเท่าเดิม
+  return mv > FLOATING_MV;
+}
+
+// ---------------------------------------------------------------------------
+// ข้อความ
+// ---------------------------------------------------------------------------
+const char *faultText(Fault f) {
+  switch (f) {
+    case FAULT_NO_SIGNAL: return "ERR no signal: check MQ-3 5V, GND, AO and the 15k resistor";
+    case FAULT_TOO_HIGH:  return "ERR voltage too high at GPIO3: UNPLUG NOW, check the 15k/10k divider";
+    case FAULT_FLOATING:  return "ERR nothing connected to GPIO3: check the wire and the 10k resistor to GND";
+    default:              return "OK";
+  }
+}
+
+void printStatus() {
+  uint32_t up = millis();
+  Serial.printf("# PaoDi dongle fw %s\n", FW_VERSION);
+  Serial.printf("# status : %s\n", faultText(activeFault));
+  Serial.printf("# GPIO3  : %d mV   MQ-3 AO: about %d mV   ADC: %d\n",
+                lastPinMv, (int)lroundf(lastPinMv / DIVIDER_RATIO), lastAdc);
+  Serial.printf("# warm-up: %s (%lu s since power on)\n",
+                up >= WARM_UP_MS ? "done" : "heating", (unsigned long)(up / 1000));
+}
+
+void handleCommands() {
+  while (Serial.available() > 0) {
+    int c = Serial.read();
+    if (c == 'i' || c == 'I') printStatus();
+    if (c == 'v' || c == 'V') {
+      verbose = !verbose;
+      Serial.printf("# verbose %s\n", verbose ? "on" : "off");
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// ตรวจความผิดปกติและส่งค่า
+// ---------------------------------------------------------------------------
+Fault classify(int mv) {
+  if (pinFloating)     return FAULT_FLOATING;
+  if (mv > PIN_MAX_MV) return FAULT_TOO_HIGH;
+  if (mv < PIN_MIN_MV) return FAULT_NO_SIGNAL;
+  return FAULT_NONE;
+}
+
+void report(uint32_t now) {
+  lastPinMv = trimmedMean(samples, sampleCount);
+  sampleCount = 0;
+  lastAdc = pinMvToAdc(lastPinMv);
+
+  Fault f = classify(lastPinMv);
+  if (f == FAULT_NONE) {
+    badCount = 0;
+    if (activeFault != FAULT_NONE && ++goodCount >= GOOD_TO_OK) {
+      activeFault = FAULT_NONE;
+      Serial.print("# OK signal is back\n");
+    }
+  } else {
+    goodCount = 0;
+    if (badCount < BAD_TO_FAULT) badCount++;
+    if (badCount >= BAD_TO_FAULT) {
+      bool changed = (f != activeFault);
+      activeFault = f;
+      if (changed || now - lastFaultMsgMs >= 2000) {
+        lastFaultMsgMs = now;
+        Serial.printf("# %s (GPIO3 = %d mV)\n", faultText(f), lastPinMv);
+      }
+    }
+  }
+
+  // ตอนผิดปกติจะไม่ส่งค่าเลย แอปจะขึ้นว่าไม่มีข้อมูล
+  // ถ้าส่ง ADC:0 แทน แอปจะเข้าใจว่า "ไม่มีแอลกอฮอล์" ซึ่งอันตราย
+  if (f == FAULT_NONE && activeFault == FAULT_NONE) {
+    Serial.printf("ADC:%d\n", lastAdc);
+  }
+
+  if (verbose && now - lastVerboseMs >= 1000) {
+    lastVerboseMs = now;
+    Serial.printf("# GPIO3 %d mV, AO about %d mV\n",
+                  lastPinMv, (int)lroundf(lastPinMv / DIVIDER_RATIO));
+  }
+}
+
+void updateLed(uint32_t now) {
+  bool on;
+  if (activeFault != FAULT_NONE) on = (now / 100) % 2;    // กะพริบเร็ว
+  else if (now < WARM_UP_MS)     on = (now / 500) % 2;    // กะพริบช้า
+  else                           on = true;               // พร้อมใช้
+  digitalWrite(LED_PIN, on ? LOW : HIGH);
+}
+
+// ---------------------------------------------------------------------------
+void setup() {
+  setCpuFrequencyMhz(80);          // ลดกระแส เหลือไฟจากมือถือให้ฮีตเตอร์ MQ-3
+  digitalWrite(LED_PIN, HIGH);
+  pinMode(LED_PIN, OUTPUT);
+
+  Serial.begin(115200);            // USB ในตัวของ C3 ไม่สนใจค่า baud
+  // ไม่ใช้ while(!Serial) เพราะอาจค้างเมื่อเสียบกับมือถือ
+
+  analogReadResolution(12);
+  analogSetAttenuation(ADC_11db);                  // วัดได้ประมาณ 0-2.5V
+  analogReadMilliVolts(SENSOR_PIN);                // เปิดใช้ ADC ก่อนตรวจสาย
+  pinFloating = probeFloating();
+
+  printStatus();
+  lastSampleMs = lastReportMs = lastProbeMs = millis();
+}
+
+void loop() {
+  uint32_t now = millis();
+
+  if (now - lastSampleMs >= SAMPLE_MS) {
+    lastSampleMs = now;
+    if (sampleCount < MAX_SAMPLES) {
+      samples[sampleCount++] = analogReadMilliVolts(SENSOR_PIN);
+    }
+  }
+
+  if (now - lastReportMs >= REPORT_MS && sampleCount > 0) {
+    lastReportMs = now;
+    report(now);
+    if (now - lastProbeMs >= PROBE_MS) {
+      lastProbeMs = now;
+      pinFloating = probeFloating();
+    }
+  }
+
+  handleCommands();
+  updateLed(now);
+  delay(1);
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let mem={};try{mem=JSON.parse(localStorage.getItem('paodi-build')||'{}')}catch{}
+const S={i:0,tab:'step',kit:mem.kit||'15',ord:mem.ord||'vcc',done:mem.done||{},ck:mem.ck||{},ao:2.5};
+const save=()=>{try{localStorage.setItem('paodi-build',JSON.stringify({kit:S.kit,ord:S.ord,done:S.done,ck:S.ck}))}catch{}};
+const RED='#e0322b',BLK='#23272e',YEL='#f5b913',GRN='#1fa35b';
+// ตำแหน่งขา MQ-3 และทุกจุดต่อ คำนวณจากของที่ผู้ใช้เลือก ใช้ร่วมกันทั้งภาพ 3D ขั้นตอน และตาราง
+const mq=()=>S.ord==='vcc'?{VCC:20,GND:21,DO:22,AO:23}:{AO:20,DO:21,GND:22,VCC:23};
+const conns=()=>{const m=mq(),b=S.kit==='10',ar=b?22:18;return[
+{id:'w5v',k:'wire',c:RED,cn:'แดง',a:'j1',b:'+1',an:'ขา 5V',bn:'ราง +'},
+{id:'wg',k:'wire',c:BLK,cn:'ดำ',a:'j2',b:'-2',an:'ขา G',bn:'ราง −'},
+{id:'wvcc',k:'wire',c:RED,cn:'แดง',a:'+'+m.VCC,b:'e'+m.VCC,an:'ราง +',bn:'MQ-3 VCC'},
+{id:'wgnd',k:'wire',c:BLK,cn:'ดำ',a:'-'+m.GND,b:'e'+m.GND,an:'ราง −',bn:'MQ-3 GND'},
+{id:'wao',k:'wire',c:YEL,cn:'เหลือง',a:'e'+m.AO,b:'f'+ar,an:'MQ-3 AO',bn:'แถว '+ar},
+...(b?[{id:'r3',s:'rtop',k:'res',v:10,a:'h22',b:'h18',an:'แถว 22',bn:'แถว 18'},{id:'r1',s:'rtop',k:'res',v:10,a:'g18',b:'g13',an:'แถว 18',bn:'แถว 13'},{id:'r2',s:'rtop',k:'res',v:10,a:'j18',b:'j13',an:'แถว 18',bn:'แถว 13'}]
+:[{id:'r1',s:'rtop',k:'res',v:15,a:'g18',b:'g13',an:'แถว 18',bn:'แถว 13'}]),
+{id:'rbot',k:'res',v:10,a:'h13',b:'h9',an:'แถว 13',bn:'แถว 9'},
+{id:'cap',k:'cap',a:'i13',b:'i9',an:'แถว 13',bn:'แถว 9'},
+{id:'wg9',k:'wire',c:BLK,cn:'ดำ',a:'j9',b:'-9',an:'แถว 9',bn:'ราง −'},
+{id:'wio',k:'wire',c:GRN,cn:'เขียว',a:'f13',b:'h5',an:'แถว 13',bn:'ขา 3 (GPIO3)'}]};
+const hole=h=>h[0]==='+'?'ราง + แถว '+h.slice(1):h[0]==='-'?'ราง − แถว '+h.slice(1):h;
+const what=c=>c.k==='wire'?'สายสี'+c.cn:c.k==='cap'?'ตัวเก็บประจุ 100 nF (104)':'ตัวต้านทาน '+c.v+' kΩ';
+const col=c=>c.k==='wire'?c.c:c.k==='cap'?'#e08a1e':'#d9b88a';
+const box=c=>`<div class="conn"><div><small>${c.an}</small><b>${hole(c.a)}</b></div><svg viewBox="0 0 24 24"><path d="M3 12h18M14 5l7 7-7 7"/></svg><div><small>${c.bn}</small><b>${hole(c.b)}</b></div><div class="w"><i style="background:${col(c)}"></i>${what(c)}</div></div>`;
+const cs=s=>conns().filter(c=>(c.s||c.id)===s).map(box).join('');
+const warn=(t,b)=>`<div class="warn"><b>${t}</b> ${b}</div>`;
+const chk=(id,t,s='')=>`<label class="chk"><input type="checkbox" id="ck-${id}" data-ck="${id}" ${S.ck[id]?'checked':''}><span>${t}${s?`<small>${s}</small>`:''}</span></label>`;
+const seg=(key,o)=>`<div class="seg">${o.map(([v,t])=>`<button data-set="${key}:${v}" aria-pressed="${S[key]===v}">${t}</button>`).join('')}</div>`;
+const kit=()=>seg('kit',[['15','มี 15k และ 10k'],['10','มีแต่ 10k (4 ตัว)']]);
+const BC={ดำ:'#1b1b1b',น้ำตาล:'#7a3f16',แดง:'#d32626',ส้ม:'#f0801a',เขียว:'#2a9a48',ทอง:'#c9a227'};
+const res=(b,t,s)=>`<svg viewBox="0 0 120 34" role="img" aria-label="แถบสี ${b.join(' ')}"><path d="M0 17H120" stroke="#98a1ab" stroke-width="3"/><rect x="22" y="5" width="76" height="24" rx="10" fill="#e3c597"/>${b.map((c,i)=>`<rect x="${[34,47,60,82][i]}" y="5" width="7" height="24" fill="${BC[c]}"/>`).join('')}</svg><div><b>${t}</b><small>${b.join(' ')}${s?'<br>'+s:''}</small></div>`;
+const PARTS={
+esp:['ESP32-C3 SuperMini','สมองของดองเกิล อ่านแรงดันจากเซนเซอร์แล้วส่งตัวเลขออกทาง USB-C ให้แอป ขาสัญญาณรับแรงดันได้ไม่เกิน 3.3V'],
+mq:['โมดูล MQ-3','เซนเซอร์ไอแอลกอฮอล์ ข้างในมีฮีตเตอร์ที่ต้องใช้ไฟ 5V ประมาณ 150 mA ตลอดเวลา ตัวฝาจึงร้อนเป็นปกติ'],
+rtop:['ตัวต้านทาน 15 kΩ','ตัวบนของวงจรแบ่งแรงดัน อยู่ระหว่าง AO กับ GPIO3 ถ้าขาดตัวนี้ ไฟ 5V จะเข้าชิปตรงๆ'],
+rbot:['ตัวต้านทาน 10 kΩ','ตัวล่างของวงจรแบ่งแรงดัน ต่อจาก GPIO3 ลง GND'],
+cap:['ตัวเก็บประจุ 100 nF','ช่วยให้ค่าที่อ่านนิ่งขึ้น เสียบด้านไหนก็ได้เพราะไม่มีขั้ว'],
+bb:['เบรดบอร์ด','แผ่นเสียบวงจร ไม่ต้องบัดกรี เสียบผิดก็ดึงออกแก้ได้']};
+const L=['รู้จักของ','วางชิ้นส่วน','เดินไฟ','วงจรสัญญาณ','ตรวจและลงโปรแกรม','ใช้กับมือถือ'];
+// v = มุมกล้อง [มุมรอบ, มุมเงย, ระยะ, x, z]   add = ชิ้นส่วนที่เพิ่มในขั้นนี้
+const V={all:[-32,46,80,1,0],top:[0,80,74,0,0],esp:[-28,50,46,-1,8],mq:[-46,40,56,2,-4],pw:[-30,50,46,-3,8],sig:[-24,58,44,-2,2]};
+const ST=[
+{id:'overview',l:0,t:'สิ่งที่เราจะประกอบ',v:[36,36,82,1,1],full:1,parts:1,h:()=>`
+<p>ดองเกิลตรวจแอลกอฮอล์จากลมหายใจ เสียบกับมือถือ Android ทาง USB-C แล้วอ่านค่าในแอป PaoDi เราจะประกอบบนเบรดบอร์ด ไม่ต้องบัดกรี</p>
+<div id="pinfo"><p class="where">แตะป้ายชื่อในภาพเพื่อดูว่าแต่ละชิ้นทำอะไร</p></div>
+<h3>สัญญาณเดินทางอย่างไร</h3><ol><li>ลมหายใจผ่าน MQ-3 แรงดันที่ขา AO เปลี่ยนตามปริมาณไอแอลกอฮอล์</li><li>ตัวต้านทาน 2 ค่าลดแรงดันจากสูงสุด 5V เหลือ 2V</li><li>ESP32-C3 อ่านแรงดันที่ขา 3 แล้วส่งตัวเลขออก USB-C</li></ol>
+${warn('ใช้คัดกรองเบื้องต้นเท่านั้น','ห้ามใช้ตัดสินว่าขับรถได้ วงจร 5V ชุดนี้ยังรอทดสอบกับอุปกรณ์จริง และตัวเลข mg% ในแอปยังไม่ได้คาลิเบรต')}`},
+{id:'parts',l:0,t:'เตรียมของให้ครบ',v:V.all,full:1,h:()=>`<p>ติ๊กของที่มีแล้ว เว็บจะจำไว้ให้</p>
+<h3>ตัวต้านทานที่คุณมี</h3>${kit()}
+${chk('p1','ESP32-C3 SuperMini 1 บอร์ด','แบบที่บัดกรีขามาแล้ว')}${chk('p2','โมดูล MQ-3 1 ตัว','มีขา VCC, GND, DO, AO')}
+${S.kit==='15'?chk('p3','ตัวต้านทาน 15 kΩ 1 ตัว')+chk('p4','ตัวต้านทาน 10 kΩ 1 ตัว'):chk('p5','ตัวต้านทาน 10 kΩ 4 ตัว','ใช้ 3 ตัวต่อรวมกันแทน 15 kΩ')}
+${chk('p6','ตัวเก็บประจุเซรามิก 100 nF 1 ตัว','บนตัวพิมพ์เลข 104')}${chk('p7','เบรดบอร์ด 1 แผ่น','ภาพแสดง 30 แถว แผ่นยาวกว่าใช้ตำแหน่งเดียวกันได้')}
+${chk('p8','สายจัมเปอร์ผู้-ผู้ 7 เส้น','แดง 2 ดำ 3 เหลือง 1 เขียว 1 สีอื่นก็ใช้ได้ แต่จะไล่สายยากขึ้น')}${chk('p9','สาย USB-C ที่ส่งข้อมูลได้','บางเส้นชาร์จได้อย่างเดียว')}${chk('p10','มัลติมิเตอร์','ใช้ตรวจก่อนจ่ายไฟ')}`},
+{id:'resistor',l:0,t:'หยิบตัวต้านทานให้ถูกค่า',v:V.sig,full:1,h:()=>`<p>ดูแถบสีโดยหันแถบสีทองไว้ทางขวา แล้วอ่านจากซ้าย</p>
+<div class="res">${res(['น้ำตาล','เขียว','ส้ม','ทอง'],'15 kΩ')}${res(['น้ำตาล','ดำ','ส้ม','ทอง'],'10 kΩ')}${res(['น้ำตาล','ดำ','น้ำตาล','ทอง'],'100 Ω ใช้แทนไม่ได้','ต่างจาก 10 kΩ แค่แถบที่สาม')}</div>
+<p>ตัวสีฟ้าที่มี 5 แถบอ่านไม่เหมือนกัน: 15 kΩ คือ น้ำตาล เขียว ดำ แดง ส่วน 10 kΩ คือ น้ำตาล ดำ ดำ แดง แล้วตามด้วยแถบความคลาดเคลื่อน</p>
+<p>ถ้าไม่แน่ใจ ใช้มิเตอร์โหมด Ω วัดที่ขาทั้งสองข้างก่อนเสียบ</p>
+${warn('ค่าต่ำเกินไปอันตรายกับชิป','ตัวต้านทาน 100 Ω กันกระแสได้น้อยมาก ห้ามเอามาแทนในวงจรนี้')}`},
+{id:'breadboard',l:1,t:'รูไหนต่อถึงกันบนเบรดบอร์ด',v:V.top,strips:1,tags:[['h10','แถว 10 ฝั่ง f–j ถึงกัน','a'],['c16','ฝั่ง a–e แยกกัน','b'],['+26','ราง + ถึงกันตลอดแนว','']],h:()=>`
+<ul><li><b>แถวตัวเลข</b> รู f g h i j ในแถวเดียวกันต่อถึงกัน และ a b c d e ก็ต่อถึงกัน</li><li><b>ร่องกลาง</b> แยกสองฝั่งออกจากกัน</li><li><b>รางข้าง</b> เส้นแดง + และเส้นน้ำเงิน − ต่อถึงกันตามยาว ใช้กระจายไฟ</li></ul>
+<p>เว็บนี้เรียกรูด้วยตัวอักษรและเลขแถว เช่น <code>j1</code> คือคอลัมน์ j แถว 1</p>
+${warn('เบรดบอร์ดยาวบางรุ่น','รางไฟขาดช่วงตรงกลางแผ่น งานนี้ใช้แค่แถว 1–23 จึงไม่ข้ามช่วงนั้น')}`},
+{id:'place-esp',l:1,t:'เสียบ ESP32-C3 ที่แถว 1–8',v:V.esp,add:['esp'],tags:[['j1','5V แถว 1','a'],['j5','ขา 3 แถว 5','b']],h:()=>`
+<ol><li>หันช่อง USB-C ออกด้านแถว 1</li><li>วางให้คร่อมร่องกลาง ขาที่พิมพ์ <b>5V</b> อยู่คอลัมน์ <b>g แถว 1</b></li><li>ขาอีกฝั่งอยู่คอลัมน์ c ขาที่พิมพ์เลข 5 อยู่แถว 1</li><li>กดสองข้างลงพร้อมกันช้าๆ จนสุด</li></ol>
+<p>เหลือรู h i j ด้านซ้ายไว้เสียบสาย</p>${warn('ยังไม่ต้องเสียบ USB','ต่อสายทุกเส้นตอนไม่มีไฟเท่านั้น')}`},
+{id:'place-mq3',l:1,t:'เสียบ MQ-3 ที่แถว 20–23',v:V.mq,add:['mq'],tags:()=>Object.entries(mq()).map(([n,r])=>['d'+r,n,n==='DO'?'':n==='AO'?'b':'a']),h:()=>{const m=mq();return`
+<p>อ่านตัวอักษรข้างขาบนโมดูลของคุณก่อน แล้วเลือกให้ตรง เพราะแต่ละร้านเรียงไม่เหมือนกัน</p>
+<b>ไล่จากขาที่ใกล้ ESP32 ที่สุด</b>${seg('ord',[['vcc','VCC GND DO AO'],['ao','AO DO GND VCC']])}
+<ol><li>หันฝาเซนเซอร์ออกด้านนอก ฝั่งคอลัมน์ a</li><li>เสียบขาทั้งสี่ลงคอลัมน์ b แถว 20–23</li><li>ตรวจซ้ำ: VCC แถว <b>${m.VCC}</b>, GND แถว <b>${m.GND}</b>, DO แถว <b>${m.DO}</b>, AO แถว <b>${m.AO}</b></li></ol>
+${warn('ถ้าลำดับไม่ตรงทั้งสองแบบ','ให้ยึดชื่อที่พิมพ์บนโมดูล ไม่ใช่เลขแถวในเว็บ ถ้าสลับ VCC กับ GND โมดูลอาจเสีย')}`}},
+{id:'wire-5v',l:2,t:'ขา 5V ไปราง +',v:V.pw,add:['w5v'],h:()=>`${cs('w5v')}<p>แถว 1 ฝั่ง f–j ต่อกับขา 5V ของบอร์ดอยู่แล้ว เสียบสายแดงที่ j1 จึงได้ไฟ 5V จาก USB ไปทั้งราง +</p>${warn('ใช้ 5V ไม่ใช่ 3V3','ขา 3V3 อยู่แถว 3 ตอนลองจริง ต่อ MQ-3 กับ 3V3 แล้วแอปบนมือถือเชื่อมต่อวนไม่หยุด น่าจะเพราะฮีตเตอร์กินไฟจนบอร์ดรีเซ็ต')}`},
+{id:'wire-gnd',l:2,t:'ขา G ไปราง −',v:V.pw,add:['wg'],h:()=>`${cs('wg')}<p>G คือ GND หรือกราวด์ จุดอ้างอิง 0V ของทุกชิ้นในวงจร</p>${warn('สายแดงกับดำห้ามแตะกัน','ถ้าราง + กับราง − ถึงกัน ไฟจะช็อตและอาจทำให้พอร์ต USB เสีย')}`},
+{id:'mq-vcc',l:2,t:'ราง + ไป VCC ของ MQ-3',v:V.mq,add:['wvcc'],h:()=>cs('wvcc')+`<p>เสียบที่คอลัมน์ e ซึ่งอยู่แถวเดียวกับขา VCC ของโมดูล</p>`},
+{id:'mq-gnd',l:2,t:'ราง − ไป GND ของ MQ-3',v:V.mq,add:['wgnd'],h:()=>cs('wgnd')+`<p>เสร็จแล้วไล่ดูอีกรอบ สายแดงต้องลงแถวที่โมดูลพิมพ์ว่า VCC และสายดำลงแถว GND</p>`},
+{id:'why-divider',l:3,t:'ทำไมต้องลดแรงดันก่อน',v:V.sig,h:()=>`<p>เมื่อใช้ไฟ 5V ขา AO อาจส่งแรงดันได้ถึง 5V แต่ขาของ ESP32-C3 รับได้แค่ 3.3V ตัวต้านทาน 15k กับ 10k แบ่งให้เหลือ 40%</p>
+<div class="volt"><label for="ao">ลองเลื่อนแรงดันที่ขา AO</label><input id="ao" type="range" min="0" max="5" step="0.1" value="${S.ao}"><div id="vout"></div></div>
+<p>เส้นตั้งคือขีดจำกัด 3.3V ถ้าต่อตรงจะเลยเส้นนี้ได้ แต่ผ่านวงจรแบ่งแล้วสูงสุดแค่ 2.0V</p>
+${warn('ห้ามต่อ AO เข้าขา 3 ตรงๆ','และห้ามสลับ 15k กับ 10k เพราะแรงดันจะขึ้นถึง 3V เกินช่วงที่โปรแกรมอ่านได้')}<h3>ตัวต้านทานที่คุณมี</h3>${kit()}`},
+{id:'wire-ao',l:3,t:'ขา AO ข้ามมาฝั่งซ้าย',v:V.mq,add:['wao'],h:()=>cs('wao')+`<p>สายนี้พาแรงดันจากเซนเซอร์มารอที่ต้นทางของวงจรแบ่งแรงดัน ยังไม่ถึง ESP32</p><p>ขา <b>DO</b> ปล่อยว่างไว้ ไม่ต้องต่อ</p>`},
+{id:'r-top',l:3,t:()=>S.kit==='15'?'เสียบตัวต้านทาน 15k':'รวม 10k สามตัวแทน 15k',v:V.sig,add:['r1','r2','r3'],h:()=>cs('rtop')+(S.kit==='15'?`<p>งอขาให้ห่างกัน 5 ช่องแล้วเสียบ ตัวต้านทานไม่มีขั้ว หันด้านไหนก็ได้</p>`:`<p>ตัวแรกต่อเดี่ยว ได้ 10k อีกสองตัวต่อขนานกัน ได้ 5k รวมเป็น 15k พอดี</p>${warn('ต้องครบทั้งสามตัว','ถ้าขาดไปหนึ่งตัวในคู่ขนาน ค่าจะเป็น 20k และตัวเลขที่แอปอ่านจะต่ำกว่าจริง')}`)},
+{id:'r-bottom',l:3,t:'เสียบตัวต้านทาน 10k',v:V.sig,add:['rbot'],h:()=>cs('rbot')+`<p>แถว 13 คือจุดร่วมที่แรงดันถูกแบ่งแล้ว ส่วนแถว 9 จะเป็นกราวด์ในอีกสองขั้น</p><p>ขาตัวต้านทานห้ามแตะขาของตัวข้างๆ ถ้าขายาวให้ตัดหรือดัดลงให้ชิด</p>`},
+{id:'cap',l:3,t:'เสียบตัวเก็บประจุ 100 nF',v:V.sig,add:['cap'],h:()=>cs('cap')+`<p>ค่อยๆ ถ่างขาให้ห่าง 4 ช่อง อยู่คู่กับตัวต้านทาน 10k ไม่มีขั้ว เสียบด้านไหนก็ได้</p><p>ถ้ายังไม่มี ข้ามไปก่อนได้ วงจรยังทำงาน แค่ค่าที่อ่านอาจแกว่งกว่า</p>`},
+{id:'divider-gnd',l:3,t:'แถว 9 ลงราง −',v:V.sig,add:['wg9'],h:()=>cs('wg9')+`${warn('เส้นนี้ห้ามลืม','ถ้าแถว 9 ไม่ลงกราวด์ แรงดันจะไม่ถูกแบ่ง และขา 3 อาจได้รับเกือบ 5V')}`},
+{id:'wire-gpio3',l:3,t:'จุดร่วมเข้าขา 3',v:V.sig,add:['wio'],h:()=>cs('wio')+`<p>แถว 5 คือขาที่พิมพ์เลข <b>3</b> (GPIO3) สายนี้เสียบเป็นเส้นสุดท้าย เพื่อให้วงจรแบ่งแรงดันครบก่อนถึงชิป</p><p>นับแถวจาก USB: 5V, G, 3V3, 4, <b>3</b></p>`},
+{id:'check',l:4,t:'ตรวจก่อนเสียบ USB',v:V.all,h:()=>`<p>ทำตอนยังไม่เสียบ USB ถ้าข้อไหนไม่ผ่าน หยุดแล้วไล่สายใหม่</p><h3>ดูด้วยตา</h3>
+${chk('c1','VCC ลงราง + และ GND ลงราง −','เทียบกับตัวอักษรบนโมดูล')}${chk('c2','AO ไม่ได้ต่อเข้าขา 3 โดยตรง','ต้องผ่านตัวต้านทานก่อนเสมอ')}${chk('c3','ไม่มีขาโลหะแตะกัน')}
+<h3>วัดด้วยมิเตอร์ โหมด Ω</h3>${chk('c4','ราง + กับราง − ต้องไม่ใกล้ 0 Ω','ปกติได้ราว 30 Ω เพราะวัดผ่านฮีตเตอร์ของ MQ-3')}
+<p style="margin-top:12px">ถอดโมดูล MQ-3 ออกชั่วคราว แล้ววัดต่อ</p>${chk('c5',`แถว ${S.kit==='15'?18:22} กับแถว 13 ได้ราว 15 kΩ`)}${chk('c6','แถว 13 กับราง − ได้ราว 10 kΩ')}${chk('c7','เสียบ MQ-3 กลับแถวเดิม')}`},
+{id:'arduino',l:4,t:'ตั้งค่า Arduino IDE',v:V.esp,h:()=>`<ol><li>เปิด <b>File &gt; Preferences</b> วางลิงก์นี้ในช่อง Additional boards manager URLs<br><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code><br><button data-copy="url" style="margin-top:6px">คัดลอกลิงก์</button></li>
+<li>เปิด <b>Tools &gt; Board &gt; Boards Manager</b> ค้น <code>esp32</code> ติดตั้งตัวของ Espressif Systems</li><li>เลือก <b>Tools &gt; Board &gt; esp32 &gt; ESP32C3 Dev Module</b></li><li>เลือก <b>Tools &gt; USB CDC On Boot &gt; Enabled</b></li></ol>
+${warn('ข้อ 4 สำคัญ','ถ้าไม่เปิด จะไม่มีข้อมูลออกทาง USB และโปรแกรมจะไม่ยอมคอมไพล์')}<p>บอร์ดชื่อ Nologo ESP32C3 Super Mini ก็ใช้ได้เช่นกัน</p>`},
+{id:'upload',l:4,t:'ลงโปรแกรม',v:V.esp,add:['usb'],h:()=>`<ol><li>สร้าง sketch ใหม่ ลบของเดิมออก แล้ววางโค้ดนี้<br><button data-copy="ino" style="margin:6px 0">คัดลอกโค้ดทั้งหมด</button></li><li>เสียบ USB-C เข้าคอมพิวเตอร์ แล้วเลือก <b>Tools &gt; Port</b></li><li>กดปุ่ม <b>Upload</b> รูปลูกศร รอจนขึ้น Done</li></ol>
+<details><summary>ดูโค้ดเฟิร์มแวร์</summary><pre>${esc($('ino').textContent.trim())}</pre></details>
+<h3>พอร์ตหาย หรือติดๆ ดับๆ</h3><ol><li>ถอด USB แล้วดึงสายแดงที่ไป VCC ของ MQ-3 ออกก่อน</li><li>เสียบ USB กด <b>BOOT</b> ค้าง กด <b>RESET</b> หนึ่งครั้ง แล้วปล่อย BOOT</li><li>เลือก Port ใหม่ แล้ว Upload อีกครั้ง</li><li>เสร็จแล้วถอด USB ต่อสายแดงกลับ</li></ol>`},
+{id:'serial',l:4,t:'ดูว่าเซนเซอร์ส่งค่าแล้ว',v:V.all,h:()=>`<p>เปิด <b>Tools &gt; Serial Monitor</b> จะเห็นบรรทัดแบบนี้วิ่งราว 10 ครั้งต่อวินาที ตัวเลขของคุณจะต่างไป</p><pre>ADC:512
+ADC:509</pre>
+<p>พิมพ์ <code>i</code> แล้วกด Enter เพื่อดูสถานะและแรงดัน</p><h3>ไฟ LED บนบอร์ด</h3>
+<div class="led slow"><i></i><span>กะพริบช้า กำลังอุ่นเซนเซอร์ 60 วินาที</span></div><div class="led"><i></i><span>ติดค้าง พร้อมใช้</span></div><div class="led fast"><i></i><span>กะพริบเร็ว ต่อสายผิดปกติ อ่านข้อความใน Serial Monitor</span></div>
+<p style="margin-top:14px"></p>${warn('ถอด USB ทันที','ถ้าขึ้น <code>ERR voltage too high</code> มีกลิ่นไหม้ หรือชิปบนบอร์ดร้อนจนจับไม่ได้ ส่วนฝา MQ-3 ร้อนเป็นปกติ อย่าจับ')}`},
+{id:'phone',l:5,t:'เสียบกับมือถือ',v:[36,36,82,1,1],h:()=>`<ol><li>ปิด Serial Monitor แล้วถอดจากคอมพิวเตอร์</li><li>ในแอป PaoDi ไปที่ <b>โปรไฟล์</b> แล้วปิด <b>ดองเกิลจำลอง</b></li><li>เสียบกับมือถือ Android แล้วกดอนุญาตการใช้ USB บางรุ่นต้องเปิด OTG ในการตั้งค่าก่อน</li><li>รออุ่น 60 วินาที แล้วกด <b>เริ่มเป่า</b></li></ol>
+${warn('ตัวเลข mg% ยังเชื่อไม่ได้','สมการในแอปยังเป็นค่าสมมติ ต้องคาลิเบรตกับแอลกอฮอล์ที่รู้ความเข้มข้นก่อน ระหว่างทดสอบอย่ากดแจ้งเพื่อนหรือโทร 1669')}
+<p>เซนเซอร์ใหม่ควรเสียบอุ่นทิ้งไว้เกิน 24 ชั่วโมงก่อนคาลิเบรต ตามเงื่อนไขใน datasheet ของ MQ-3</p>`},
+{id:'fix',l:5,t:'ถ้าใช้ไม่ได้ ดูตรงนี้',v:V.all,h:()=>[
+['แอปเชื่อมต่อวนไม่หยุด','<p>มักเป็นเรื่องไฟไม่พอ ตรวจว่า VCC ของ MQ-3 มาจาก 5V ไม่ใช่ 3V3</p><p>ลองถอด USB ดึงสาย VCC ของ MQ-3 ออก แล้วเสียบใหม่ ถ้าแอปนิ่งขึ้น แปลว่ามือถือจ่ายไฟไม่พอ ให้ใช้ USB hub แบบ OTG ที่มีไฟเลี้ยงแยก</p>'],
+['เชื่อมต่อแล้วแต่ไม่มีข้อมูล','<p>บอร์ดหยุดส่งค่าเมื่อพบว่าสายผิดปกติ เสียบกับคอมพิวเตอร์แล้วอ่านข้อความใน Serial Monitor</p>'],
+['ERR no signal','<p>ไม่มีแรงดันจากเซนเซอร์ ตรวจสาย 5V, GND, AO และตัวต้านทาน 15k</p><p>ถ้าสายถูกหมด วัดแรงดันที่ AO ถ้าต่ำกว่าราว 40 mV ในอากาศสะอาด ให้ลดค่า <code>PIN_MIN_MV</code> ในโค้ด</p>'],
+['ERR voltage too high','<p>ถอด USB ทันที แล้วตรวจว่า 15k กับ 10k ไม่สลับกัน และแถว 9 ลงราง − แล้ว</p>'],
+['ERR nothing connected','<p>ขา 3 ไม่มีอะไรต่ออยู่ ตรวจสายเขียวจาก f13 ไป h5 และตัวต้านทาน 10k</p>'],
+['คอมพิวเตอร์ไม่เจอพอร์ต','<p>เปลี่ยนสาย USB เป็นเส้นที่ส่งข้อมูลได้ แล้วลองเข้าโหมด BOOT ตามขั้นลงโปรแกรม</p>'],
+['ไฟ LED ไม่ติดแต่มีค่า ADC','<p>บอร์ดบางรุ่นใช้ LED ขาอื่น ไม่มีผลกับการวัด</p>']].map(([q,a])=>`<details><summary>${q}</summary>${a}</details>`).join('')+`<p style="margin-top:14px">ย้ายสายทุกครั้งต้องถอด USB ก่อน และห้ามต่อไฟจากแหล่งอื่นเข้าขา 5V พร้อมกับเสียบ USB</p>`}];
+const T=s=>typeof s.t==='function'?s.t():s.t;
+const sch=()=>{const b=S.kit==='10',t=(x,y,s,a='start',f=15)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${f}" fill="currentColor">${s}</text>`,R='#e0322b',Y='#d99a00',G='#1fa35b';
+const rv=(x,y,l)=>`<rect x="${x-9}" y="${y}" width="18" height="50" rx="3" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>`+l;
+return`<h2>ผังวงจร</h2><svg class="sch" viewBox="0 0 440 430" role="img" aria-label="AO ของ MQ-3 ผ่านตัวต้านทาน 15 กิโลโอห์ม เข้า GPIO3 จากจุดนั้นมีตัวต้านทาน 10 กิโลโอห์มและตัวเก็บประจุ 100 นาโนฟารัดลงกราวด์">
+<g fill="none" stroke-width="3"><path d="M95 70V28H330V70" stroke="${R}"/><path d="M130 130H215V155" stroke="${Y}"/><path d="M215 205V240M215 240H300M215 240V270M215 252H265V288M330 240H300" stroke="${G}"/><path d="M215 320V390M265 300V390M95 190V390H375V270" stroke="currentColor"/></g>
+<g fill="var(--fill)" stroke="currentColor" stroke-width="2"><rect x="20" y="70" width="110" height="120" rx="8"/><rect x="300" y="70" width="125" height="200" rx="8"/></g>
+${rv(215,155,'')}${rv(215,270,'')}
+<path d="M250 288h30M250 300h30" stroke="currentColor" stroke-width="3"/>
+<circle cx="215" cy="240" r="5" fill="${G}"/><circle cx="215" cy="390" r="4" fill="currentColor"/><circle cx="265" cy="390" r="4" fill="currentColor"/>
+${t(75,112,'MQ-3','middle',18)}${t(95,88,'VCC','middle',13)}${t(124,135,'AO','end',13)}${t(95,184,'GND','middle',13)}
+${t(362,140,'ESP32-C3','middle',18)}${t(330,88,'5V','middle',13)}${t(308,245,'ขา 3',undefined,13)}${t(375,264,'G','middle',13)}
+${t(232,176,'15 kΩ')}${b?t(232,194,'= 10k +','start',13)+t(232,210,'10k∥10k','start',13):''}${t(200,300,'10 kΩ','end')}${t(284,310,'100 nF')}
+${t(212,20,'5V','middle')}${t(170,412,'GND','middle')}</svg>
+<p>แรงดันที่ขา 3 = แรงดัน AO × 10 ÷ (15 + 10) จึงสูงสุดราว 2.0V เมื่อ AO เป็น 5V</p>${b?'<p>∥ หมายถึงต่อขนาน 10k สองตัวขนานกันได้ 5k</p>':''}<p>ขา DO ของ MQ-3 ไม่ต่อ</p>`};
+const tbl=()=>`<h2>จุดต่อทั้งหมด</h2><p>แตะเลขขั้นเพื่อกลับไปดูในภาพ</p><table><tr><th>จาก</th><th>ไป</th><th>ใช้</th><th>ขั้น</th></tr>${conns().map(c=>{const n=ST.findIndex(s=>s.add?.includes(c.id));return`<tr><td><b>${hole(c.a)}</b><br><span class="where">${c.an}</span></td><td><b>${hole(c.b)}</b><br><span class="where">${c.bn}</span></td><td>${what(c)}</td><td><button data-go="${n}">${n+1}</button></td></tr>`}).join('')}</table>
+<h3>ขาของ ESP32-C3 SuperMini</h3><p>มองจากด้านบน ช่อง USB-C อยู่ล่าง ช่องสีส้มคือขาที่ใช้</p><div class="pins">${[['0','21'],['1','20'],['2','10'],['3','9'],['4','8'],['3V3','7'],['G','6'],['5V','5']].map(([a,b],i)=>`<span class="${['3','G','5V'].includes(a)?'on':''}">${a}</span><span class="m">แถว ${8-i}</span><span>${b}</span>`).join('')}</div>`;
+const volt=()=>{const o=$('vout');if(!o)return;const f=(n,v,bad)=>`<div class="v ${bad?'bad':''}"><span>${n}</span><u><i style="width:${v/5*100}%"></i><s></s></u><b>${v.toFixed(1)} V</b></div>`;o.innerHTML=f('ต่อตรง (ห้าม)',S.ao,S.ao>3.3)+f('ผ่านวงจรแบ่ง',S.ao*.4)};
+const emit=()=>{const s=ST[S.i],all=conns(),on=new Set(['bb']);
+ST.forEach((x,k)=>{if(s.full||k<=S.i)(x.add||[]).forEach(a=>on.add(a))});if(s.full)on.delete('usb');
+const cur=s.full?[]:s.add||[];let tags=typeof s.tags==='function'?s.tags():s.tags||[];
+const cc=all.filter(c=>cur.includes(c.id));let view=s.v;if(cc.length===1)tags=[[cc[0].a,cc[0].a[0]==='+'?'ราง +':cc[0].a[0]==='-'?'ราง −':cc[0].a,'a'],[cc[0].b,cc[0].b[0]==='+'?'ราง +':cc[0].b[0]==='-'?'ราง −':cc[0].b,'b']];
+else if(cc.length)tags=[['h22','แถว 22','a'],['h18','แถว 18',''],['h13','แถว 13','b']];
+if(cc.length===1){const X={a:5.5,b:4.5,c:3.5,d:2.5,e:1.5,f:-1.5,g:-2.5,h:-3.5,i:-4.5,j:-5.5,'+':-8,'-':-9},p=[cc[0].a,cc[0].b].map(h=>[X[h[0]],15.5-h.slice(1)]),d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);view=[-26,54,34+d*1.6,(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2]}
+window.scene={on,cur,conns:all,mq:mq(),view,tags,parts:s.parts?PARTS:null,strips:!!s.strips,key:s.id};dispatchEvent(new Event('scene'))};
+const wj=h=>h.replace(/ประกอบ/g,'ประ\u2060กอบ').replace(/ดองเกิล/g,'ดอง\u2060เกิล').replace(/เบรดบอร์ด/g,'เบรด\u2060บอร์ด');
+const draw=(keep)=>{const s=ST[S.i],b=$('body'),y=b.scrollTop;
+b.innerHTML=wj(S.tab==='sch'?sch():S.tab==='tbl'?tbl():`<div class="where">ขั้นที่ ${S.i+1} จาก ${ST.length}</div><h2>${T(s)}</h2>${s.h()}`);
+b.scrollTop=keep?y:0;volt();
+document.querySelectorAll('[data-tab]').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===S.tab));
+$('prev').disabled=!S.i;$('next').textContent=S.i===ST.length-1?(S.done.fix?'จบแล้ว กลับไปเริ่มต้น':'จบบทเรียน'):'ถัดไป: '+wj(T(ST[S.i+1]));
+const n=ST.filter(x=>S.done[x.id]).length;$('ptxt').textContent=`ทำแล้ว ${n}/${ST.length} ขั้น`;$('pbar').style.width=n/ST.length*100+'%';
+$('lessons').innerHTML=L.map((t,l)=>{const q=ST.filter(x=>x.l===l),d=q.filter(x=>S.done[x.id]).length;return`<button class="lesson" data-go="${ST.indexOf(q[0])}" aria-current="${s.l===l}"><b>${l+1}. ${t}</b><span>${d===q.length?'ทำครบแล้ว':`${d}/${q.length} ขั้น`}</span></button>`}).join('');
+emit()};
+const go=(i,push=true)=>{S.i=Math.max(0,Math.min(ST.length-1,i));S.tab='step';if(push)try{history.replaceState(null,'','#'+ST[S.i].id)}catch{}draw();
+const c=$('lessons').querySelector('[aria-current=true]');if(c)$('lessons').scrollTo({left:c.offsetLeft-16,behavior:'smooth'});
+if(innerWidth<900){const y=$('lessons').offsetTop+$('lessons').offsetHeight;if(scrollY>y)scrollTo(0,y)}};
+const next=()=>{const last=S.i===ST.length-1,was=S.done.fix;S.done[ST[S.i].id]=1;save();if(last)was?go(0):draw(true);else go(S.i+1)};
+$('next').onclick=next;$('prev').onclick=()=>go(S.i-1);
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-go],[data-tab],[data-set],[data-copy],[data-part]');if(!t)return;const d=t.dataset;
+if(d.go)go(+d.go);else if(d.tab){S.tab=d.tab;draw()}else if(d.set){const[k,v]=d.set.split(':');S[k]=v;save();draw(true)}
+else if(d.part){const p=PARTS[d.part];if(S.tab!=='step'){S.tab='step';draw()}$('pinfo').innerHTML=`<div class="conn" style="display:block"><b>${p[0]}</b><br>${p[1]}</div>`}
+else if(d.copy){const o=t.textContent,x=d.copy==='ino'?$('ino').textContent.trim():'https://espressif.github.io/arduino-esp32/package_esp32_index.json';try{await navigator.clipboard.writeText(x);t.textContent='คัดลอกแล้ว'}catch{t.textContent='คัดลอกไม่ได้ เลือกข้อความเองแทน'}setTimeout(()=>t.textContent=o,2200)}});
+document.addEventListener('input',e=>{if(e.target.id==='ao'){S.ao=+e.target.value;volt()}else if(e.target.dataset.ck){S.ck[e.target.dataset.ck]=e.target.checked;save()}});
+addEventListener('keydown',e=>{if(e.target.closest('input,pre,[role=tab]'))return;if(e.key==='ArrowRight'&&S.i<ST.length-1)next();if(e.key==='ArrowLeft')go(S.i-1)});
+const fromHash=()=>{const i=ST.findIndex(s=>'#'+s.id===location.hash);go(i<0?0:i,false)};
+addEventListener('hashchange',fromHash);fromHash();
+setTimeout(()=>{if(!window.stageReady)$('load').innerHTML='โหลดภาพ 3D ไม่สำเร็จ<br>ใช้แท็บผังวงจรและจุดต่อทั้งหมดแทนได้'},20000);
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'orbit';
+const el=document.getElementById('stage'),tagBox=document.getElementById('tags'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+el.prepend(R.domElement);
+const W=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,1,400),ctl=new OrbitControls(cam,R.domElement);
+ctl.enableDamping=false;ctl.minDistance=12;ctl.maxDistance=130;ctl.maxPolarAngle=1.45;ctl.enablePan=true;
+W.add(new THREE.HemisphereLight(0xffffff,0x9fb4cc,2.1));
+const sun=new THREE.DirectionalLight(0xffffff,2.3);sun.position.set(-18,40,22);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,far:100});sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;W.add(sun);
+const grad=new THREE.DataTexture(new Uint8Array([120,190,255]),3,1,THREE.RedFormat);grad.needsUpdate=true;
+const mat=(c,o={})=>new THREE.MeshToonMaterial({color:c,gradientMap:grad,...o}),ink=new THREE.LineBasicMaterial({color:0x10182a,transparent:true,opacity:.55});
+const mesh=(g,m,x=0,y=0,z=0,edge=true)=>{const o=new THREE.Mesh(g,typeof m==='string'||typeof m==='number'?mat(m):m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;if(edge)o.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,30),ink));return o};
+const box=(w,h,d,m,x,y,z,e)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,e);
+const cyl=(r,h,m,x,y,z,e,n=28)=>mesh(new THREE.CylinderGeometry(r,r,h,n),m,x,y,z,e);
+const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const plane=(w,h,t,x,y,z)=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,polygonOffset:true,polygonOffsetFactor:-2}));p.rotation.x=-Math.PI/2;p.position.set(x,y,z);return p};
+const X={a:5.5,b:4.5,c:3.5,d:2.5,e:1.5,f:-1.5,g:-2.5,h:-3.5,i:-4.5,j:-5.5,'+':-8,'-':-9},Z=r=>15.5-r;
+const P=(h,y=0)=>new THREE.Vector3(X[h[0]],y,Z(+h.slice(1)));
+// แผ่นรองตัด
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(240,240),new THREE.ShadowMaterial({opacity:.28}));floor.rotation.x=-Math.PI/2;floor.position.y=-3.4;floor.receiveShadow=true;W.add(floor);
+const gl=[];for(let i=-60;i<=60;i+=4)gl.push(i,-3.39,-60,i,-3.39,60,-60,-3.39,i,60,-3.39,i);
+const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(gl,3));W.add(new THREE.LineSegments(gg,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.13})));
+const parts={},add=(n,o)=>{parts[n]=o;W.add(o);return o};
+{// เบรดบอร์ด 30 แถว
+const g=add('bb',new THREE.Group());g.add(box(20.6,3.3,32.4,0xf6f7f8,0,-1.72,0));
+g.add(box(1.1,.12,32.4,0xcfd4da,0,-.05,0,false));
+const hs=[];for(let r=1;r<=30;r++){for(const c of'abcdefghij')hs.push([X[c],Z(r)]);if(r%6)for(const x of[-9,-8,8,9])hs.push([x,Z(r)])}
+const im=new THREE.InstancedMesh(new THREE.PlaneGeometry(.42,.42).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x4b535e}),hs.length),M=new THREE.Matrix4();hs.forEach(([x,z],i)=>im.setMatrixAt(i,M.makeTranslation(x,-.045,z)));g.add(im);
+for(const[x,c]of[[-9.7,0x1d6fd0],[-7.3,0xe0322b],[7.3,0x1d6fd0],[9.7,0xe0322b]]){const l=new THREE.Mesh(new THREE.PlaneGeometry(.13,30).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:c}));l.position.set(x,-.05,0);g.add(l)}
+g.add(plane(20.6,32.4,tex(1030,1620,(c,w,h)=>{const k=50,px=x=>w/2+x*k,pz=z=>h/2+z*k;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#4a5563';c.font='600 34px sans-serif';
+for(const n of'abcdefghij'){c.fillText(n,px(X[n]),pz(15.62));c.fillText(n,px(X[n]),pz(-15.6))}c.font='600 27px sans-serif';for(const r of[1,5,10,15,20,25,30]){c.fillText(r,px(-6.45),pz(Z(r)));c.fillText(r,px(6.45),pz(Z(r)))}
+c.font='700 42px sans-serif';for(const z of[15.6,-15.6]){c.fillStyle='#e0322b';c.fillText('+',px(-8),pz(z));c.fillText('+',px(9),pz(z));c.fillStyle='#1d6fd0';c.fillText('−',px(-9),pz(z));c.fillText('−',px(8),pz(z))}}),0,-.035,0))}
+{// ESP32-C3 SuperMini
+const g=add('esp',new THREE.Group()),zc=Z(4.5);
+for(const x of[X.g,X.c]){g.add(box(.95,1,8,0x1c2128,x,.5,zc));for(let r=1;r<=8;r++){g.add(cyl(.17,.35,0xd9b64c,x,1.35,Z(r),false,10))}}
+g.add(box(7.1,.42,8.9,0x20252d,.5,1.2,zc));
+g.add(plane(7.1,8.9,tex(710,890,(c,w,h)=>{c.textBaseline='middle';const lp=['5V','G','3V3','4','3','2','1','0'],rp=['5','6','7','8','9','10','20','21'];c.font='700 48px sans-serif';
+for(let i=0;i<8;i++){const y=h/2+(3.5-i)*100;c.fillStyle='#e4c25a';for(const x of[55,655]){c.beginPath();c.arc(x,y,34,0,7);c.fill()}c.fillStyle='#fff';c.textAlign='left';c.fillText(lp[i],98,y);c.textAlign='right';c.fillText(rp[i],612,y)}}),.5,1.42,zc));
+const chip=box(1.9,.3,1.9,0x3a414c,.5,1.56,zc-.9);chip.rotation.y=Math.PI/4;g.add(chip);
+g.add(box(2.3,.3,.7,0xb8352b,.5,1.56,zc-3.8));
+for(const x of[-.45,1.45]){g.add(box(1,.35,.8,0xc9ced6,x,1.58,zc+1.35));g.add(cyl(.25,.2,0x20252d,x,1.85,zc+1.35,false))}
+g.add(box(3.5,1.25,2.9,0xc3c9d1,.5,2.0,zc+3.5));g.add(box(2.7,.6,.1,0x20252d,.5,2.0,zc+4.96,false))}
+{// สาย USB-C
+const g=add('usb',new THREE.Group()),z=Z(.05);g.add(box(2.8,.8,1,0xc3c9d1,.5,2,z+.5));g.add(box(4.2,1.9,6,0x3b4350,.5,2,z+3.8));
+const c=new THREE.CatmullRomCurve3([[.5,2,z+6.6],[.5,1.7,z+10],[1.5,-1.5,z+15],[6,-2.7,z+21],[16,-2.7,z+27]].map(p=>new THREE.Vector3(...p)));g.add(mesh(new THREE.TubeGeometry(c,50,.75,12),0x2a303a,0,0,0,false))}
+let mqLabel;{// โมดูล MQ-3 ฝาหันออกฝั่งคอลัมน์ a
+const g=add('mq',new THREE.Group()),z=Z(21.5),x=X.b;
+g.add(box(.9,.9,4,0x1c2128,x,.45,z));for(let r=20;r<=23;r++)g.add(box(.22,1.2,.22,0xd9b64c,x,1.4,Z(r),false));
+g.add(box(.5,12.4,8,0x1c4f9c,x,7.8,z));
+const s=new THREE.Group();s.add(cyl(3.75,1.1,0xc9ced6,0,.55,0));s.add(cyl(3.5,4.6,0xf0702f,0,3.2,0));s.add(cyl(2.65,.12,0x8e98a4,0,5.55,0));
+const wire=[];for(let i=-2.4;i<2.5;i+=.6){const q=Math.sqrt(2.6*2.6-i*i);wire.push(i,5.63,-q,i,5.63,q,-q,5.63,i,q,5.63,i)}const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wire,3));s.add(new THREE.LineSegments(wg,new THREE.LineBasicMaterial({color:0x39424e})));
+s.rotation.z=-Math.PI/2;s.position.set(x+.25,8.8,z);g.add(s);
+g.add(box(1.9,2.4,2.4,0x2f7fe0,x-1.2,5.2,z+2.2));const k=cyl(.6,.2,0xe9edf2,x-2.2,5.2,z+2.2);k.rotation.z=Math.PI/2;g.add(k);
+g.add(box(.5,1.3,1.8,0x20252d,x-.5,5.4,z-1.6));for(const[a,b]of[[11.5,-2],[11.5,2],[8.6,-2],[8.6,0],[8.6,2],[11.5,0]]){const d=cyl(.3,.35,0xd5dae0,x-.4,a-.4,z+b,false,12);d.rotation.z=Math.PI/2;g.add(d)}
+mqLabel=new THREE.Mesh(new THREE.PlaneGeometry(8,2),new THREE.MeshBasicMaterial({transparent:true}));mqLabel.rotation.y=-Math.PI/2;mqLabel.position.set(x-.27,2.9,z);g.add(mqLabel)}
+let mqKey='';const labelMQ=m=>{const k=JSON.stringify(m);if(k===mqKey)return;mqKey=k;mqLabel.material.map=tex(800,200,(c)=>{c.fillStyle='#fff';c.font='700 38px sans-serif';c.textAlign='center';for(const n in m)c.fillText(n,400+(21.5-m[n])*-100,150)});mqLabel.material.needsUpdate=true};
+const strips=new THREE.Group();W.add(strips);{const s=(w,d,c,x,z)=>{const b=box(w,.14,d,mat(c,{transparent:true,opacity:.62}),x,.06,z,false);b.castShadow=false;strips.add(b)};s(4.9,.85,0xffc61a,-3.5,Z(10));s(4.9,.85,0xe8551f,3.5,Z(16));s(.8,30,0xe0322b,-8,0);s(.8,30,0x1d6fd0,-9,0)}
+// ชิ้นส่วนที่เสียบระหว่างรู
+const tube=(pts,r,c,n=8)=>{const o=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',.1),24,r,n),c,0,0,0,false);return o};
+const build=c=>{const g=new THREE.Group(),a=P(c.a),b=P(c.b),d=a.distanceTo(b);
+if(c.k==='wire'){const h=1.6+d*.32,u=new THREE.CubicBezierCurve3(a.clone().setY(1),a.clone().setY(1+h),b.clone().setY(1+h),b.clone().setY(1)),t=mesh(new THREE.TubeGeometry(u,60,.24,10),c.c,0,0,0,false);g.add(t);g.userData.tube=t;
+for(const p of[a,b])g.add(box(.62,1.3,.62,0x262b33,p.x,.65,p.z))}
+else if(c.k==='res'){const y=.75,m=a.clone().lerp(b,.5);g.add(tube([a.clone().setY(-.1),a.clone().setY(y-.12),a.clone().setY(y).lerp(b.clone().setY(y),.06),b.clone().setY(y).lerp(a.clone().setY(y),.06),b.clone().setY(y-.12),b.clone().setY(-.1)],.09,0xaeb6c0));
+const q=new THREE.Group();q.add(cyl(.42,2.1,0xe3c597,0,0,0,false));for(const s of[-1,1]){const e=mesh(new THREE.SphereGeometry(.52,18,12),0xe3c597,0,s*.95,0,false);q.add(e)}
+const bc=c.v===15?[0x7a3f16,0x2a9a48,0xf0801a,0xc9a227]:[0x7a3f16,0x1b1b1b,0xf0801a,0xc9a227];[-.95,-.42,-.02,.95].forEach((o,i)=>q.add(cyl(i%3?.44:.545,.24,bc[i],0,o,0,false)));
+q.rotation.x=Math.PI/2;q.position.copy(m.setY(y));g.add(q)}
+else{const m=a.clone().lerp(b,.5);for(const[p,s]of[[a,.35],[b,-.35]])g.add(tube([p.clone().setY(-.1),p.clone().setY(.5),new THREE.Vector3(m.x,1.5,m.z+s)],.08,0xaeb6c0));const k=cyl(.95,.6,0xe08a1e,m.x,2.2,m.z,true);k.rotation.z=Math.PI/2;g.add(k)}
+return g};
+let live={},sig='',tags=[],tw=null,key='',home=null,drop=null;
+const place=v=>{const[a,e,d,x,z]=v,A=a*Math.PI/180,E=e*Math.PI/180,k=Math.max(1,1.28/cam.aspect),D=d*k,t=new THREE.Vector3(x,1.5,z);return{t,p:new THREE.Vector3(Math.sin(A)*Math.cos(E)*D,Math.sin(E)*D,Math.cos(A)*Math.cos(E)*D).add(t)}};
+const fly=(v,now)=>{const n=place(v);if(now||still){cam.position.copy(n.p);ctl.target.copy(n.t);tw=null}else tw={s:performance.now(),p0:cam.position.clone(),t0:ctl.target.clone(),...n};ask()};
+let q=false;const ask=()=>{if(!q){q=true;requestAnimationFrame(tick)}};
+const v3=new THREE.Vector3();
+const tick=()=>{q=false;const n=performance.now();
+if(tw){const k=Math.min(1,(n-tw.s)/750),e=1-(1-k)**3;cam.position.lerpVectors(tw.p0,tw.p,e);ctl.target.lerpVectors(tw.t0,tw.t,e);if(k<1)ask();else tw=null}
+if(drop){const k=Math.min(1,(n-drop.s)/900),e=1-(1-k)**3;for(const o of drop.o){if(o.userData.tube){const g=o.userData.tube.geometry;g.setDrawRange(0,Math.floor(g.index.count*e/60)*60)}else o.position.y=(1-e)*7}if(k<1)ask();else{for(const o of drop.o)o.userData.tube?.geometry.setDrawRange(0,Infinity);drop=null}}
+ctl.update();R.render(W,cam);
+const w=el.clientWidth,h=el.clientHeight,used=[];for(const t of tags){v3.copy(t.p).project(cam);let x=(v3.x+1)/2*w-t.w/2,y=(1-v3.y)/2*h-t.h-6;x=Math.max(6,Math.min(w-t.w-6,x));y=Math.max(6,Math.min(h-t.h-60,y));
+for(let i=0;i<6;i++){const hit=used.find(u=>x<u.x+u.w+4&&x+t.w+4>u.x&&y<u.y+u.h+3&&y+t.h+3>u.y);if(!hit)break;y=hit.y-t.h-4;if(y<6)y=hit.y+hit.h+4}
+used.push({x,y,w:t.w,h:t.h});t.e.style.transform=`translate(${x}px,${y}px)`}};
+ctl.addEventListener('change',ask);ctl.addEventListener('start',()=>tw=null);
+const show=()=>{const s=window.scene;if(!s)return;labelMQ(s.mq);
+const ns=JSON.stringify(s.conns);if(ns!==sig){sig=ns;for(const k in live){W.remove(live[k]);live[k].traverse(o=>o.geometry?.dispose())}live={};for(const c of s.conns)W.add(live[c.id]=build(c))}
+for(const k in parts)parts[k].visible=s.on.has(k);for(const k in live)live[k].visible=s.on.has(k);strips.visible=s.strips;
+const nk=s.key!==key,first=!key;
+if(drop)for(const o of drop.o){o.position.y=0;o.userData.tube?.geometry.setDrawRange(0,Infinity)}drop=null;
+if(nk){key=s.key;home=s.view;fly(s.view,first);const o=s.cur.map(i=>live[i]||parts[i]).filter(Boolean);if(o.length&&!still)drop={s:performance.now(),o}}
+tagBox.textContent='';tags=[];const mk=(p,t,c,part)=>{const e=document.createElement(part?'button':'div');e.className='tag '+c;e.textContent=t;if(part)e.dataset.part=part;tagBox.append(e);tags.push({e,p,w:e.offsetWidth,h:e.offsetHeight})};
+if(s.parts){const at={esp:[.5,2.4,Z(5)],mq:[8,13,Z(21.5)],rtop:[-2.5,1.4,Z(15.5)],rbot:[-3.5,1.4,Z(11)],cap:[-4.5,3.2,Z(10.5)],bb:[8.5,0,Z(4)]};for(const k in at)mk(new THREE.Vector3(...at[k]),s.parts[k][0],'',k)}
+for(const[h,t,c]of s.tags)mk(P(h,s.key.startsWith('place')?0:1.4),t,c);ask()};
+const size=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(home)fly(home,true);ask()};
+const ro=new ResizeObserver(size);ro.observe(el);size();
+const zoom=k=>{tw=null;cam.position.sub(ctl.target).multiplyScalar(k).add(ctl.target);ask()};
+document.getElementById('zin').onclick=()=>zoom(.8);document.getElementById('zout').onclick=()=>zoom(1.25);
+document.getElementById('reset').onclick=()=>home&&fly(home);document.getElementById('top').onclick=()=>home&&fly([0,86,home[2],home[3],home[4]]);
+if(matchMedia('(max-width:899px)').matches)R.domElement.style.touchAction='pan-y';
+addEventListener('scene',show);window.stageReady=true;document.getElementById('load').remove();show();document.fonts?.ready.then(show);
+</script>
+</body>
+</html>
