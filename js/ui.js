@@ -30,14 +30,14 @@ const emit = () => {
   const { mode, M, i, s } = now(), conns = mode === 'case' ? device() : breadboard();
   const on = new Set(mode === 'board' ? ['bb'] : []);
   M.STEPS.forEach((x, k) => { if (s.full || k <= i) (x.add || []).forEach(a => on.add(a)); });
-  if (s.full) { on.delete('usb'); on.delete('usb2'); }
+  if (s.full) { on.delete('usb'); on.delete('phone'); }
   const cur = s.full ? [] : s.add || [];
   const lines = conns.filter(c => cur.includes(c.id));
   let tags = typeof s.tags === 'function' ? s.tags() : s.tags || [];
   if (lines.length === 1) tags = [[lines[0].a, shortSpot(lines[0].a), 'a'], [lines[0].b, shortSpot(lines[0].b), 'b']];
   else if (lines.length) tags = mode === 'board' ? [['h22', 'แถว 22', 'a'], ['h18', 'แถว 18', ''], ['h13', 'แถว 13', 'b']] : [['p:A2', 'A2', 'a'], ['p:A7', 'A7', ''], ['p:C2', 'C2', 'b']];
   const scene = { key: s.id, mode, on, cur, conns, bridges: bridges(), order: pinOrder(), view: s.v, focus: mode === 'board' && lines.length === 1 ? [lines[0].a, lines[0].b] : null,
-    tags, parts: s.parts ? M.PARTS : null, strips: !!s.strips, explode: s.look ? S.explode : 0, xray: !!s.look && S.xray, color: COLORS[S.color][1] };
+    tags, parts: s.parts ? M.PARTS : null, strips: !!s.strips, explode: s.look ? S.explode : 0, open: s.look ? S.open : s.open ?? 1, xray: !!s.look && S.xray, color: COLORS[S.color][1] };
   window.paodiScene = scene;
   dispatchEvent(new Event('paodi-scene'));
 };
@@ -62,6 +62,7 @@ const draw = (keepScroll = false) => {
     return `<button class="lesson" data-go="${q[0].id}" aria-current="${s.l === l}"><b>${l + 1}. ${t}</b><span>${d === q.length ? 'ทำครบแล้ว' : `${d}/${q.length} ขั้น`}</span></button>`;
   }).join('');
   $('look').hidden = !s.look;
+  $('fold').textContent = S.open ? 'พับเก็บ' : 'กางออก';
   $('explode').value = S.explode; $('xray').checked = S.xray;
   $('colors').innerHTML = Object.entries(COLORS).map(([k, [name, hex]]) => `<button data-color="${k}" aria-label="เคสสี${name}" aria-pressed="${k === S.color}" style="background:${hex}"></button>`).join('');
   emit();
@@ -70,7 +71,7 @@ const draw = (keepScroll = false) => {
 const go = (id, push = true) => {
   S.step = id; S.tab = 'step';
   const s = now().s;
-  if (s.look) S.explode = s.explode || 0;
+  if (s.look) { S.explode = s.explode || 0; S.open = s.open ?? 1; }
   if (push) try { history.replaceState(null, '', '#' + id); } catch { /* บางหน้าต่างไม่ให้เปลี่ยน */ }
   draw();
   const bar = $('lessons'), c = bar.querySelector('[aria-current=true]');
@@ -135,6 +136,7 @@ const onInput = e => {
 export const start = () => {
   $('next').onclick = () => move(1);
   $('prev').onclick = () => move(-1);
+  $('fold').onclick = () => { S.open = S.open ? 0 : 1; $('fold').textContent = S.open ? 'พับเก็บ' : 'กางออก'; emit(); };
   document.addEventListener('click', onClick);
   document.addEventListener('input', onInput);
   addEventListener('keydown', e => {

@@ -51,6 +51,9 @@ export const device = () => {
   ];
 };
 
+// สายในแขนพับ: หัว USB-C ในแขน ไปหัว USB-C ตัวในที่เสียบบอร์ด ต่อชื่อตรงกันทุกเส้น
+export const usbLink = [['VBUS', 'แดง', RED], ['GND', 'ดำ', BLACK], ['D+', 'เขียว', GREEN], ['D−', 'ขาว', '#f4f4f0']];
+
 // แนวบัดกรีเชื่อมใต้แผ่นไข่ปลา
 export const bridges = () => S.kit === '10' ? [
   { n: 'จุดร่วม', c: GREEN, h: ['B2', 'C2', 'D2', 'E2', 'F2'] },

@@ -1,6 +1,6 @@
 // แท็บผังวงจร และแท็บจุดต่อทั้งหมด
 import { S } from './state.js';
-import { breadboard, device, spot, what } from './circuit.js';
+import { breadboard, device, spot, usbLink, what } from './circuit.js';
 import { STEPS as BB } from './lessons/breadboard.js';
 import { STEPS as DEV } from './lessons/device.js';
 
@@ -25,7 +25,9 @@ const rows = (list, steps) => list.map(c => {
 }).join('');
 const PINS = [['0', '21'], ['1', '20'], ['2', '10'], ['3', '9'], ['4', '8'], ['3V3', '7'], ['G', '6'], ['5V', '5']];
 
+export const usbTable = () => `<h3>สายในแขน USB</h3><table><tr><th>หัวในแขน</th><th>หัวตัวใน</th><th>ใช้</th></tr>${usbLink.map(([n, c]) => `<tr><td><b>${n}</b></td><td><b>${n}</b></td><td>สายสี${c}</td></tr>`).join('')}</table>`;
+
 export const table = mode => `<h2>จุดต่อทั้งหมด</h2><p>แตะเลขขั้นเพื่อกลับไปดูในภาพ</p>
-<table><tr><th>จาก</th><th>ไป</th><th>ใช้</th><th>ขั้น</th></tr>${mode === 'case' ? rows(device(), DEV) : rows(breadboard(), BB)}</table>
+<table><tr><th>จาก</th><th>ไป</th><th>ใช้</th><th>ขั้น</th></tr>${mode === 'case' ? rows(device(), DEV) : rows(breadboard(), BB)}</table>${mode === 'case' ? usbTable() : ''}
 <h3>ขาของ ESP32-C3 SuperMini</h3><p>มองจากด้านบน ช่อง USB-C อยู่ล่าง ช่องสีส้มคือขาที่ใช้</p>
 <div class="pins">${PINS.map(([a, b], i) => `<span class="${['3', 'G', '5V'].includes(a) ? 'on' : ''}">${a}</span><span class="m">${mode === 'case' ? '' : 'แถว ' + (8 - i)}</span><span>${b}</span>`).join('')}</div>`;

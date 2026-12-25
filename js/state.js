@@ -12,6 +12,7 @@ export const S = {
   ck: saved.ck || {},
   color: saved.color || 'white',
   explode: 0,
+  open: 1,                     // แขนกาง 1 พับ 0
   xray: false,
   ao: 2.5,
 };

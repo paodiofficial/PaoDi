@@ -36,7 +36,8 @@ const models = { board: createBreadboard(), case: createDevice(() => { if (scene
 for (const m of Object.values(models)) { m.live = {}; m.sig = ''; world.add(m.root); }
 models.case.root.addEventListener('stlerror', () => { $('note').hidden = false; $('note').textContent = 'โหลดไฟล์เคสไม่สำเร็จ ลองรีเฟรชหน้านี้'; });
 
-let tags = [], flight = null, drop = null, key = '', home = null;
+const SLIDE = /^(usb|phone)$/;                                     // ชิ้นที่เลื่อนเข้าจากด้านข้าง
+let tags = [], flight = null, drop = null, swing = null, open = 0, key = '', home = null;
 
 const place = ([az, elv, dist, x, z, y = -.5]) => {
   const a = az * Math.PI / 180, e = elv * Math.PI / 180, d = dist * Math.max(1, 1.28 / cam.aspect), t = new THREE.Vector3(x, y, z);
@@ -81,13 +82,14 @@ const frame = () => {
     const [e, more] = ease(drop.s, 950);
     for (const o of drop.o) {
       if (o.userData.tube) { const g = o.userData.tube.geometry; g.setDrawRange(0, Math.floor(g.index.count * e / 60) * 60); }
-      else { rest(o); if (o === models.case.parts.base) o.position.y -= (1 - e) * 5; else if (/usb|straw/.test(o.userData.name)) o.position.x = (o.userData.name === 'straw' ? 1 : -1) * (1 - e) * 9; else o.position.y += (1 - e) * 7; }
+      else { rest(o); if (o === models.case.parts.base) o.position.y -= (1 - e) * 5; else if (SLIDE.test(o.userData.name)) o.position.x = -(1 - e) * 9; else o.position.y += (1 - e) * 7; }
     }
     if (more) ask(); else { settle(); }
   }
+  if (swing) { const [e, more] = ease(swing.s, 800); models.case.pose(open = swing.a + (swing.b - swing.a) * e); if (more) ask(); else swing = null; }
   ctl.update(); renderer.render(world, cam); layoutTags();
 };
-const settle = () => { if (drop) for (const o of drop.o) { full(o); rest(o); if (/usb|straw/.test(o.userData.name)) o.position.x = 0; } drop = null; };
+const settle = () => { if (drop) for (const o of drop.o) { full(o); rest(o); if (SLIDE.test(o.userData.name)) o.position.x = 0; } drop = null; };
 ctl.addEventListener('change', ask); ctl.addEventListener('start', () => { flight = null; });
 
 for (const m of Object.values(models)) for (const k in m.parts) { const o = m.parts[k]; o.userData.name = k; o.userData.y0 = o.position.y; }
@@ -120,6 +122,10 @@ const show = () => {
     const off = cam.position.clone().sub(ctl.target).multiplyScalar(k); ctl.target.y += b.t.y - a.t.y; cam.position.copy(ctl.target).add(off); flight = null;
   }
   home = view;
+  if (s.mode === 'case' && s.open !== (swing ? swing.b : open)) {   // พับหรือกางแขน
+    if (still || !old) { swing = null; models.case.pose(open = s.open); } else swing = { s: performance.now(), a: open, b: s.open };
+  }
+  Object.assign(sun.shadow.camera, s.on.has('phone') ? { left: -80, right: 60, top: 60, bottom: -60 } : { left: -32, right: 32, top: 32, bottom: -32 }).updateProjectionMatrix();
 
   tagBox.textContent = ''; tags = [];
   const tag = (at, text, cls, part) => {
